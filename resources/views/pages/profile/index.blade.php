@@ -77,7 +77,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->validate(
             [
                 'current_password' => ['required', 'string'],
-                'password' => ['required', 'confirmed', Password::min(8)],
+                'password' => ['required', 'confirmed', Password::min(8)->letters()->mixedCase()->numbers()->symbols()],
             ],
             [
                 'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',

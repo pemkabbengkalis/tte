@@ -26,7 +26,7 @@ new #[Layout('layouts.guest')] class extends Component {
             'nik'          => ['required', 'digits:16', 'unique:users,nik'],
             'email'        => ['required', 'email', 'max:150', 'unique:users,email'],
             'instansi'     => ['nullable', 'string', 'max:150', new NoHtmlTags()],
-            'password'     => ['required', 'confirmed', 'min:8'],
+            'password'     => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::min(8)->letters()->mixedCase()->numbers()->symbols()],
         ];
     }
 
