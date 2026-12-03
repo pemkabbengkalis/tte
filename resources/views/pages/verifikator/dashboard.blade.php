@@ -41,7 +41,6 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         session()->flash('ok', 'Permohonan berhasil dihapus.');
-        $this->resetPage();
     }
 
     public function with(): array
@@ -61,8 +60,15 @@ new #[Layout('layouts.app')] class extends Component {
                 ->orWhere('nomor_permohonan', 'like', $term);
         }
 
+        $daftar = $query->orderByDesc('tanggal_pengajuan')->paginate(10);
+
+        if ($daftar->isEmpty() && $daftar->currentPage() > 1) {
+            $this->setPage(max(1, $daftar->lastPage()));
+            $daftar = $query->orderByDesc('tanggal_pengajuan')->paginate(10);
+        }
+
         return [
-            'daftar' => $query->orderByDesc('tanggal_pengajuan')->paginate(10),
+            'daftar' => $daftar,
             'ringkasan' => [
                 'menunggu' => Permohonan::where('status', StatusPermohonan::MenungguVerifikasi)->count(),
                 'diproses' => Permohonan::where('status', StatusPermohonan::Diproses)->count(),
@@ -162,7 +168,12 @@ new #[Layout('layouts.app')] class extends Component {
                             <td class="px-4 py-3"><x-badge-status :status="$p->status" /></td>
                             <td class="px-4 py-3 text-right">
                                 <div class="inline-flex gap-2">
-                                    <a href="{{ route('verifikator.detail', $p->id) }}" wire:navigate
+                                    <a href="{{ route('verifikator.detail', array_filter([
+                                        'permohonan' => $p->id,
+                                        'page' => $daftar->currentPage() > 1 ? $daftar->currentPage() : null,
+                                        'status' => $statusFilter !== 'semua' ? $statusFilter : null,
+                                        'q' => $search !== '' ? $search : null,
+                                    ])) }}" wire:navigate
                                         class="inline-flex items-center rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-primary-700">
                                         Periksa
                                     </a>

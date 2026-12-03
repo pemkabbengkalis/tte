@@ -19,11 +19,16 @@ new #[Layout('layouts.app')] class extends Component {
     public string $alasanTolak = '';
     public bool $modalTolak = false;
     public $hasil_tte;
+    public array $returnQuery = [];
 
     public function mount(Permohonan $permohonan): void
     {
         $this->authorize('view', $permohonan);
         $this->permohonan = $permohonan->load(['pemohon', 'dokumen', 'verifikator', 'riwayatVerifikasi.verifikator']);
+        $this->returnQuery = array_filter(
+            request()->only(['page', 'status', 'q']),
+            fn ($value) => filled($value),
+        );
     }
 
     protected function fileRule(): array
@@ -70,7 +75,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         session()->flash('ok', "Permohonan {$this->permohonan->nomor_permohonan} diverifikasi lengkap dan sedang diproses.");
-        $this->redirectRoute('verifikator.dashboard', navigate: true);
+        $this->redirectRoute('verifikator.dashboard', $this->returnQuery, navigate: true);
     }
 
     public function terima(): void
@@ -93,7 +98,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         session()->flash('ok', "Permohonan {$this->permohonan->nomor_permohonan} telah selesai dan diterima.");
-        $this->redirectRoute('verifikator.dashboard', navigate: true);
+        $this->redirectRoute('verifikator.dashboard', $this->returnQuery, navigate: true);
     }
 
     public function tolak(): void
@@ -127,7 +132,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         session()->flash('ok', "Permohonan {$this->permohonan->nomor_permohonan} telah ditolak. Pemohon akan diberi tahu.");
-        $this->redirectRoute('verifikator.dashboard', navigate: true);
+        $this->redirectRoute('verifikator.dashboard', $this->returnQuery, navigate: true);
     }
 
     public function kirimTte(): void
@@ -213,7 +218,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->reset('hasil_tte');
         session()->flash('ok', "Visualisasi TTE untuk permohonan {$this->permohonan->nomor_permohonan} berhasil dikirim. Permohonan selesai.");
-        $this->redirectRoute('verifikator.dashboard', navigate: true);
+        $this->redirectRoute('verifikator.dashboard', $this->returnQuery, navigate: true);
     }
 
     private function validasiSignature($file, string $field): void
@@ -306,7 +311,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <a href="{{ route('verifikator.dashboard') }}" wire:navigate
+            <a href="{{ route('verifikator.dashboard', $returnQuery) }}" wire:navigate
                 class="text-sm font-medium text-gray-500 hover:text-gray-700">&larr; Kembali ke daftar</a>
             <h1 class="mt-1 text-xl font-semibold text-gray-800">Detail Permohonan</h1>
             <p class="text-sm text-gray-500">
