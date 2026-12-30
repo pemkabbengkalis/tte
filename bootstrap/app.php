@@ -7,7 +7,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -25,10 +24,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
     
         $middleware->redirectUsersTo('/dashboard');
-
-        if (env('APP_ENV') === 'production') {
-            URL::forceScheme('https');
-        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Defense-in-depth terhadap Information Disclosure: mencegah bocornya path
